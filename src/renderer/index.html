@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper" data-fontsize="md">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三枢议事厅</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- 顶部无边框桌面栏 -->
+  <header class="topbar" id="titlebar">
+    <div class="topbar-left">
+      <button type="button" class="icon-tb-btn" id="btnToggleLeftRail" title="展开/收起左侧边栏 (Ctrl+B)">◧</button>
+      <span class="app-mark">三枢</span>
+      <span class="app-title">议事厅</span>
+      <span class="app-badge" title="独立会话空间：不会污染原客户端对话历史">官方常驻 · 独立无痕</span>
+    </div>
+
+    <div class="topbar-daemons" id="daemonStatusStrip"></div>
+
+    <div class="topbar-right">
+      <button type="button" class="top-action" id="btnOpenSettingsTop" title="打开系统设置 (Ctrl+,)">⚙ 设置</button>
+      <button type="button" class="icon-tb-btn" id="btnToggleRightRail" title="展开/收起右侧工作台 (Ctrl+J)">◨</button>
+      <button type="button" class="top-action" id="btnCreateShortcut" hidden>桌面图标</button>
+      <button type="button" class="top-action" id="btnPinWindow" hidden>置顶</button>
+      <div class="win-btns" id="winControls" hidden>
+        <button class="win-btn" id="btnMin" title="最小化">&#8211;</button>
+        <button class="win-btn" id="btnMax" title="最大化">&#9633;</button>
+        <button class="win-btn win-close" id="btnClose" title="关闭">&#10005;</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace-shell" id="workspaceShell">
+    <!-- 左侧原生 Agent 侧边栏 -->
+    <aside class="left-rail" id="leftRail">
+      <div class="new-chat-bar">
+        <button class="new-chat-btn" id="btnInstantNewChat" title="开启空白新对话 (Ctrl+N)">
+          <span class="plus-icon">＋</span>
+          <span>开启新对话</span>
+        </button>
+        <button class="new-arena-btn" id="btnOpenNewRoom" title="新建代码红蓝攻防或策略擂台">擂台</button>
+      </div>
+
+      <!-- 搜索历史对话 -->
+      <div class="sidebar-search-wrap">
+        <input type="text" id="inputRoomSearch" class="sidebar-search" placeholder="搜索对话或擂台..." />
+      </div>
+
+      <div class="rooms-block">
+        <div class="room-list" id="roomList"></div>
+      </div>
+
+      <div class="rail-divider"></div>
+
+      <nav class="bottom-nav">
+        <button class="nav-item active" data-view="chat">
+          <span>对话与攻防现场</span>
+        </button>
+        <button class="nav-item" data-view="arsenal">
+          <span>三方共享技能与插件</span>
+          <span class="nav-count" id="arsenalCountPill">0</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span>系统设置与能力宪章</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- 中间主舞台 -->
+    <main class="center-stage">
+      <!-- 视图一：对话主舞台 -->
+      <section class="stage-view active" id="viewChat">
+        <div class="stage-header">
+          <div class="stage-header-main">
+            <div class="stage-title-line">
+              <h1 id="roomTitle">新对话</h1>
+              <span class="mode-tag" id="roomModeTag">三方协作</span>
+            </div>
+            <div class="stage-path-line">
+              <span>工作目录：</span>
+              <span class="path-text" id="roomWsPath">-</span>
+              <button class="link-btn" id="btnChangeWs">切换目录</button>
+              <button class="link-btn" id="btnOpenWs">打开文件夹</button>
+              <button class="link-btn" id="btnExportMd" title="将当前对话导出为 Markdown 笔记">导出记录</button>
+            </div>
+          </div>
+
+          <div class="stage-header-tools" id="collabTopControls">
+            <label class="inline-select">
+              <span>总指挥：</span>
+              <select id="selectPinnedCommander">
+                <option value="">自动选负责人</option>
+                <option value="codex">指定 Codex</option>
+                <option value="agy">指定 反重力</option>
+                <option value="dsh">指定 DeepSeek</option>
+              </select>
+            </label>
+            <label class="inline-check">
+              <input type="checkbox" id="chkAutoReview" checked />
+              <span>交叉验收</span>
+            </label>
+            <button type="button" id="teamOptions" class="workbench-button">分工</button>
+            <dialog id="roleDialog" class="workbench-dialog">
+              <form method="dialog">
+                <div class="workbench-dialog-head"><h2>分工与接力</h2><button value="cancel" class="workbench-button">取消</button></div>
+                <div class="workbench-dialog-body">
+                  <label>终稿作者 <select id="selectLead"><option value="">自动分配</option><option value="codex">Codex</option><option value="agy">反重力</option><option value="dsh">DeepSeek</option></select></label>
+                  <label><input type="checkbox" id="leadRelay">允许已选队友接替终稿作者</label>
+                  <label><input type="checkbox" id="allMembers">全员参与，每位成员须提交产物或验收证据</label>
+                  <div class="page-art-setting">
+                    <label><input type="checkbox" id="pageArtwork" aria-describedby="pageArtHint">网页插画共创</label>
+                    <p id="pageArtHint">开启交叉验收后，适合插画的网页可多用一轮模型调用，由已选队友绘制图稿，主创负责排版。想沿用原画时，在任务里写“视觉精修”。</p>
+                  </div>
+                  <div class="page-art-setting">
+                    <label><input type="checkbox" id="designDuel" aria-describedby="duelHint">双稿盲选</label>
+                    <p id="duelHint">已有网页写“视觉精修”，选两名能看图的成员，终稿作者选自动，开启交叉验收。两人分别改样式，交换顺序看桌面和手机实拍，最多增加 3 次调用。只采用一稿。</p>
+                  </div>
+                  <div class="page-art-setting">
+                    <label><input type="checkbox" id="planReview" aria-describedby="planHint">双案互审</label>
+                    <p id="planHint">适用于两人离线修复 Node 函数。开启交叉验收后，双方独立提案，再各交一条反例。额外两轮并行，共 4 次调用。只在符合条件的任务启用。</p>
+                  </div>
+                  <div class="page-art-setting">
+                    <label><input type="checkbox" id="parallelTests" aria-describedby="testsHint">双人补盲</label>
+                    <p id="testsHint">离线 Node 单模块修复时，双方独立写测试。JSON 函数交叉复算 1,024 次，有隐藏阶段时探索后续事件。注入内存存储的异步函数分别检查故障与恢复。双案互审或完整事件遍历优先。</p>
+                  </div>
+                  <button value="save" class="workbench-button">保存分工</button>
+                </div>
+              </form>
+            </dialog>
+          </div>
+        </div>
+
+        <section class="workbench" id="collabWorkbench" aria-label="协作进度" hidden>
+          <div class="workbench-head">
+            <div class="workbench-heading"><h2>协作进度</h2><span id="workbenchLink" class="sync-indicator">连接中</span></div>
+            <div class="workbench-controls">
+              <span id="workbenchTimer" class="workbench-clock"></span>
+              <button type="button" class="workbench-button" id="btnWorkQueue" hidden>队列</button>
+              <button type="button" class="workbench-button" id="btnOpenWorkActivity">活动记录</button>
+              <button type="button" class="workbench-button" id="btnPauseCollab" hidden>暂停派单</button>
+              <button type="button" class="workbench-button stop" id="btnStopCollab" hidden>停止</button>
+            </div>
+          </div>
+          <div class="workbench-focus">
+            <div><strong id="workbenchStage"></strong><span id="workbenchGoal"></span></div>
+            <div class="workbench-stages" id="workbenchStages" aria-label="本轮阶段"></div>
+          </div>
+          <div class="workbench-members" id="workbenchMembers"></div>
+          <p id="workbenchOutcome" class="workbench-outcome" hidden></p>
+          <details id="workbenchHandoffs" class="workbench-handoffs" hidden>
+            <summary>开源调研、任务依赖与成员交流</summary>
+            <div id="workbenchHandoffList"></div>
+          </details>
+        </section>
+
+        <!-- 60fps 增量渲染对话容器 -->
+        <div class="chat-viewport-wrap">
+          <div class="chat-stream" id="chatFeed">
+            <div class="welcome-hero" id="welcomeHero" hidden>
+              <div class="welcome-head">
+                <h2>勾选参与成员，开始讨论或分工</h2>
+                <p>在输入框上方勾选反重力、Codex 或 DeepSeek，当前对话会记住组合。支持直接发图、输入 <code>/</code> 呼出快捷命令、随时切换模型与主题，以及开启隔离沙盒攻防对决。</p>
+              </div>
+
+              <div class="welcome-mode-switch" id="welcomeModeSwitch">
+                <button type="button" class="w-mode-btn active" data-set-mode="collab">日常群聊与分工写代码</button>
+                <button type="button" class="w-mode-btn" data-set-mode="arena-ctf">隔离沙盒 · 红蓝代码攻防</button>
+                <button type="button" class="w-mode-btn" data-set-mode="arena-bot">隔离沙盒 · 策略脚本擂台</button>
+              </div>
+
+              <div class="starter-cards">
+                <button type="button" class="starter-card" id="cardStartSkills">
+                  <strong>聊聊各自最好用的技能与插件</strong>
+                  <span>结合本机与共享库里的真实技能互相安利，顺便聊聊平时最容易漏掉什么坑</span>
+                </button>
+                <button type="button" class="starter-card" id="cardStartProject">
+                  <strong>派个小项目看他们自由竞标分工</strong>
+                  <span>成员按需认领和委托，执行后提供结果与验证记录</span>
+                </button>
+                <button type="button" class="starter-card" id="cardStartReview">
+                  <strong>一起帮当前工作目录抓遗漏</strong>
+                  <span>参与成员审视当前绑定目录，直接指出边界隐患、遗漏逻辑与优化建议</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="messages-mount" id="messagesMount"></div>
+          </div>
+
+          <button type="button" class="scroll-bottom-pill" id="btnScrollBottom" hidden>↓ 回到最新回复</button>
+
+          <!-- 悬浮半透明多搭档实时工作状态胶囊（所有人工作状态一眼尽收） -->
+          <div class="floating-dock-anchor">
+            <div class="floating-live-dock" id="floatingLiveDock" hidden>
+              <div class="floating-dock-agents" id="floatingDockAgents"></div>
+              <div class="floating-dock-right">
+                <div class="floating-stage-pills" id="progressStepsRow"></div>
+                <span class="floating-dock-timer" id="progressTimer">0s</span>
+                <button type="button" class="floating-stop-btn" id="btnAbortRun">停止</button>
+              </div>
+            </div>
+
+            <div class="floating-idle-bar" id="floatingIdleBar" hidden>
+              <span class="idle-status-text"><span class="idle-dot"></span>当前全部待命 · 上轮已结束</span>
+              <button type="button" class="quick-build-btn" id="btnQuickStartBuild" hidden>⚡ 按刚才方案立刻开工写代码</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部一体化输入舱（支持 / 斜杠命令弹出、发图、模型切换） -->
+        <div class="composer-shell">
+          <div class="composer-card" id="composerDropZone">
+            <!-- 原生 / 斜杠指令弹出菜单 -->
+            <div class="slash-menu" id="slashMenu" hidden></div>
+
+            <!-- 引用条 -->
+            <div class="quote-banner" id="quoteBanner" hidden>
+              <span id="quoteTextPreview"></span>
+              <button type="button" class="icon-close" id="btnClearQuote">&#10005;</button>
+            </div>
+
+            <div class="model-bar" id="composerModelBar" role="group" aria-label="参与成员与模型"></div>
+            <div class="image-draft-strip" id="imageDraftStrip" hidden></div>
+
+            <textarea
+              id="chatInput"
+              rows="2"
+              placeholder="发消息、输入 / 呼出快捷指令，或 Ctrl+V 直接粘贴截图..."
+            ></textarea>
+
+            <input type="file" id="imageFileInput" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden />
+
+            <div class="composer-actions-bar">
+              <div class="composer-left-tools">
+                <button type="button" class="attach-img-btn" id="btnPickImage" title="选择图片，也可直接粘贴或拖入截图">＋ 图片</button>
+                <button type="button" class="attach-img-btn" id="btnTriggerSlash" title="查看并插入快捷斜杠指令">/ 指令</button>
+                <span class="tool-sep"></span>
+                <button type="button" class="at-btn" data-agent="agy" data-mention="@反重力 ">@反重力</button>
+                <button type="button" class="at-btn" data-agent="codex" data-mention="@Codex ">@Codex</button>
+                <button type="button" class="at-btn" data-agent="dsh" data-mention="@DeepSeek ">@DeepSeek</button>
+
+                <span class="tool-sep" id="dispatchSep"></span>
+
+                <div class="mode-segmented" id="dispatchSelectorWrap">
+                  <button type="button" class="seg-btn active" data-style="auto">自动</button>
+                  <button type="button" class="seg-btn" data-style="roundtable">自由讨论</button>
+                  <button type="button" class="seg-btn" data-style="project">协作执行</button>
+                </div>
+              </div>
+
+              <div class="composer-right-btns">
+                <button type="button" class="continue-btn" id="btnContinueBanter" hidden>接着聊两句</button>
+                <button type="button" class="continue-btn" id="btnSteerChat" hidden title="立即补充到正在执行的 Codex，其他情况排队">插话</button>
+                <button type="button" class="send-btn" id="btnSendChat">发送</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图二：三方共享技能与插件库 -->
+      <section class="stage-view scroll-page" id="viewArsenal">
+        <div class="page-head">
+          <div>
+            <h2>三方共享技能与插件库</h2>
+            <p>成员按项目自动查找并准备技能和插件，也可在这里查看版本与连接状态。</p>
+          </div>
+          <div class="arsenal-actions">
+            <button class="outline-btn" id="btnRefreshArsenal">刷新本机技能</button>
+            <button class="solid-btn" id="btnCheckMcp">检测 MCP</button>
+          </div>
+        </div>
+
+        <div class="two-col-layout">
+          <div class="clean-section">
+            <h3>当前已共享项目</h3>
+            <label class="arsenal-search"><span>查找共享能力</span><input id="arsenalSearch" type="search" placeholder="名称、技能或工具"></label>
+            <p id="arsenalMcpStatus" role="status" class="muted-p" hidden></p>
+            <div id="arsenalAutoServices"></div>
+            <div id="sharedArsenalList" class="stack-list"></div>
+            <dialog id="arsenalMcpDialog" class="arsenal-dialog">
+              <form id="arsenalMcpForm">
+                <h3 id="arsenalMcpTitle">原生 MCP</h3>
+                <label for="arsenalMcpConfigs">本地服务配置（JSON）</label>
+                <textarea id="arsenalMcpConfigs" required rows="11" spellcheck="false"></textarea>
+                <p class="muted-p">每个服务填写 name、command、args。agents 可选，默认三端。启用后，三枢会在协作任务中启动这里声明的本地程序。</p>
+                <label><input id="arsenalMcpActive" type="checkbox"> 启用原生 MCP</label>
+                <p id="arsenalMcpError" role="alert"></p>
+                <div class="arsenal-actions">
+                  <button type="button" class="outline-btn" id="btnCancelMcp">关闭</button>
+                  <button type="submit" class="solid-btn">保存</button>
+                </div>
+              </form>
+            </dialog>
+          </div>
+
+          <div class="clean-section">
+            <h3>安装或新建共享技能</h3>
+
+            <div class="form-card">
+              <h4>从本地文件夹或 Git 仓库安装</h4>
+              <div class="input-line">
+                <input type="text" id="inputImportDir" placeholder="选择包含 SKILL.md 的本地文件夹路径" />
+                <button class="outline-btn" id="btnBrowseSkillDir">浏览</button>
+                <button class="solid-btn" id="btnImportDir">导入并共享</button>
+              </div>
+              <div class="input-line">
+                <input type="text" id="inputGitUrl" placeholder="或输入 Git 仓库地址 https://example.org/team/project.git" />
+                <input type="text" id="inputGitSubpath" placeholder="子目录(可选)" style="max-width: 120px;" />
+                <button class="solid-btn" id="btnInstallGit">拉取安装</button>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <h4>直接新建三方通用技能</h4>
+              <div class="input-line">
+                <input type="text" id="inputNewSkillName" placeholder="技能名称（如：接口联调核对单）" />
+                <select id="selectNewSkillKind" style="max-width: 125px;">
+                  <option value="skill">共享技能</option>
+                  <option value="plugin">共享插件</option>
+                </select>
+              </div>
+              <input type="text" id="inputNewSkillDesc" placeholder="一句话说明用途" />
+              <textarea id="inputNewSkillContent" rows="4" placeholder="写下具体步骤、规范或检查项..."></textarea>
+              <div class="input-line spread">
+                <label class="inline-check">
+                  <input type="checkbox" id="chkSyncNativeOnCreate" checked />
+                  <span>同步写入三方各自的本地技能目录</span>
+                </label>
+                <button class="solid-btn" id="btnCreateSharedSkill">创建并共享</button>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <h4>从本机现有技能一键共享给全员</h4>
+              <div id="discoveredNativeSkills" class="skill-tag-cloud"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图三：原生 Agent 级完整设置中心 -->
+      <section class="stage-view settings-layout" id="viewSettings">
+        <nav class="settings-nav">
+          <div class="settings-nav-title">系统设置</div>
+          <button type="button" class="snav-btn active" data-stab="general">外观与交互习惯</button>
+          <button type="button" class="snav-btn" data-stab="models">模型与对话管理</button>
+          <button type="button" class="snav-btn" data-stab="charter">能力自知宪章</button>
+          <button type="button" class="snav-btn" data-stab="prompts">斜杠指令与自定义规则</button>
+          <button type="button" class="snav-btn" data-stab="connections">常驻连接与 MCP 接入</button>
+        </nav>
+
+        <div class="settings-content">
+          <!-- Tab 1: 外观与交互习惯 -->
+          <div class="stab-pane active" id="stab-general">
+            <h2>外观与交互习惯</h2>
+            <p class="muted-p">所有外观与快捷键设置即时生效，无需重启正在运行的测试。</p>
+
+            <div class="setting-row-card">
+              <div>
+                <strong>界面配色主题</strong>
+                <div class="muted-sub">自由切换浅色纸墨、护眼暖灰或深邃暗夜主题</div>
+              </div>
+              <div class="theme-pills" id="themePills">
+                <button type="button" class="pill-opt active" data-theme-val="paper">浅色纸墨</button>
+                <button type="button" class="pill-opt" data-theme-val="slate">护眼柔灰</button>
+                <button type="button" class="pill-opt" data-theme-val="dark">深邃暗夜</button>
+              </div>
+            </div>
+
+            <div class="setting-row-card">
+              <div>
+                <strong>文字字号</strong>
+                <div class="muted-sub">调整群聊正文的阅读舒适度</div>
+              </div>
+              <div class="theme-pills" id="fontSizePills">
+                <button type="button" class="pill-opt" data-font-val="sm">紧凑 13px</button>
+                <button type="button" class="pill-opt active" data-font-val="md">标准 14px</button>
+                <button type="button" class="pill-opt" data-font-val="lg">舒展 15.5px</button>
+              </div>
+            </div>
+
+            <div class="setting-row-card">
+              <div>
+                <strong>消息发送快捷键</strong>
+                <div class="muted-sub">按你平时用微信/反重力/Codex 的习惯选择</div>
+              </div>
+              <div class="theme-pills" id="sendKeyPills">
+                <button type="button" class="pill-opt active" data-sendkey="ctrl-enter">Ctrl + Enter 发送（Enter 换行）</button>
+                <button type="button" class="pill-opt" data-sendkey="enter">Enter 直接发送（Shift+Enter 换行）</button>
+              </div>
+            </div>
+
+            <div class="setting-row-card">
+              <div>
+                <strong>界面热刷新（不重启后台）</strong>
+                <div class="muted-sub">仅重载界面，不会打断后台正在跑的 AI 任务</div>
+              </div>
+              <button type="button" class="outline-btn" id="btnHotReloadUi">立即热刷新界面</button>
+            </div>
+          </div>
+
+          <!-- Tab 2: 模型与对话管理 -->
+          <div class="stab-pane" id="stab-models">
+            <h2>模型配置与当前对话管理</h2>
+            <p class="muted-p">随时切换三方默认模型与思考深度，或导出 / 清理当前对话。</p>
+
+            <div id="settingsModelsGrid" class="three-col-cards" style="margin-top:14px;"></div>
+
+            <div class="setting-row-card" style="margin-top:16px;">
+              <div>
+                <strong>导出当前对话记录</strong>
+                <div class="muted-sub">把当前房间所有群聊、分工与抓漏记录导出为 Markdown 文件</div>
+              </div>
+              <button type="button" class="outline-btn" id="btnSettingsExportMd">导出为 Markdown</button>
+            </div>
+
+            <div class="setting-row-card">
+              <div>
+                <strong>清空当前对话并重置上下文</strong>
+                <div class="muted-sub">保留房间目录绑定，清除历史气泡并让三方从零重新记忆</div>
+              </div>
+              <button type="button" class="stop-btn" id="btnClearCurrentRoom">清空当前对话</button>
+            </div>
+          </div>
+
+          <!-- Tab 3: 能力自知宪章 -->
+          <div class="stab-pane" id="stab-charter">
+            <h2>能力自知分级宪章</h2>
+            <p class="muted-p">设定每位成员的能力难度上限（S / A / B / C）与群聊守则，总指挥派活时自动护航校准。</p>
+            <div id="charterCardsGrid" class="three-col-cards" style="margin-top:14px;"></div>
+          </div>
+
+          <!-- Tab 4: 斜杠指令与自定义附加规则 -->
+          <div class="stab-pane" id="stab-prompts">
+            <h2>斜杠指令（/）与自定义群聊补充规则</h2>
+            <p class="muted-p">在群聊输入框敲 <code>/</code> 即可随时呼出下列原生快捷命令；下方还可写一条你的个人长期偏好，每次发消息都会自动带给三位搭档。</p>
+
+            <div class="clean-section" style="margin-top:14px;">
+              <h3>个人长期偏好补充（自动随发言附带）</h3>
+              <textarea id="inputCustomUserRule" rows="4" placeholder="例如：回复尽量精炼直接给结论；写前端时优先保持简洁留白；发现接口不一致时直接标出文件名..."></textarea>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="button" class="solid-btn" id="btnSaveCustomRule">保存个人偏好</button>
+              </div>
+            </div>
+
+            <div class="clean-section" style="margin-top:14px;">
+              <h3>内置快捷斜杠命令一览</h3>
+              <div id="slashDocsList" class="stack-list"></div>
+            </div>
+          </div>
+
+          <!-- Tab 5: 常驻连接与 MCP -->
+          <div class="stab-pane" id="stab-connections">
+            <div class="page-head" style="margin-bottom:12px;">
+              <div>
+                <h2>常驻原生连接与 MCP 接入</h2>
+                <p>查看反重力、Codex 与 DeepSeek 的常驻通道状态，支持一键单独重连与打开官方登录终端。</p>
+              </div>
+              <button class="outline-btn" id="btnRecheckHealth">刷新状态</button>
+            </div>
+
+            <div id="connectionsStatusGrid" class="three-col-cards"></div>
+
+            <div class="clean-section" style="margin-top:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h3>外部桌面客户端 MCP 接入配置</h3>
+                <button type="button" class="outline-btn" id="btnCopyMcpJson">一键复制配置</button>
+              </div>
+              <p class="muted-p">将下面 JSON 加入外部桌面客户端的 MCP 列表，即可从外部窗口直接进群发消息或读进度：</p>
+              <pre class="clean-pre" id="mcpConfigSnippet"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 右侧多标签原生工作台侧边栏（搭档 / 文件 / 改动 / 终端 / 动态） -->
+    <aside class="right-rail" id="rightRail">
+      <div class="rail-tabs" id="rightRailTabs">
+        <button type="button" class="rtab active" data-rtab="team">搭档</button>
+        <button type="button" class="rtab" data-rtab="files">文件</button>
+        <button type="button" class="rtab" data-rtab="changes">改动</button>
+        <button type="button" class="rtab" data-rtab="terminal">终端</button>
+        <button type="button" class="rtab" data-rtab="activity">动态</button>
+      </div>
+
+      <!-- Right Tab 1: 搭档、任务进度与攻防比分 -->
+      <div class="rtab-pane active" id="rtab-team">
+        <!-- 反重力同款「任务进度」实时追踪卡 -->
+        <div class="rail-progress-card" id="railProgressCard">
+          <div class="rail-progress-head">
+            <span>任务进度</span>
+            <button type="button" class="rail-tools-jump" id="btnJumpActivity">工具调用 0 ›</button>
+          </div>
+          <div class="rail-progress-body" id="railProgressBody">
+            <div class="rail-idle-line"><span class="idle-dot"></span><span>三位搭档均已就绪待命</span></div>
+          </div>
+        </div>
+
+        <div class="rail-panel">
+          <div class="block-header">
+            <span>在场搭档与模型</span>
+            <span class="leader-tag" id="commanderBanner">总指挥：自由推举</span>
+          </div>
+          <div class="member-list" id="agentSeatsList"></div>
+        </div>
+
+        <div class="rail-divider"></div>
+
+        <div class="rail-panel grow" id="kanbanPanel">
+          <div class="block-header">
+            <span>任务与验收</span>
+            <span class="muted-num" id="taskCountLabel">暂无任务</span>
+          </div>
+          <div class="task-list" id="kanbanList"></div>
+        </div>
+
+        <div class="rail-panel grow" id="arenaPanel" hidden>
+          <div class="block-header">
+            <span>沙盒攻防计分榜</span>
+            <span class="leader-tag" id="arenaRoundLabel">等待开局</span>
+          </div>
+
+          <div class="arena-launch-box">
+            <input type="text" id="inputArenaTheme" placeholder="可选：输入本局攻防题目（留空用默认题）" />
+            <div class="arena-btns">
+              <button class="solid-btn" id="btnStartArenaMatch">开启新攻防</button>
+              <button class="outline-btn" id="btnNextArenaRound" disabled>下一回合</button>
+            </div>
+          </div>
+
+          <div class="score-list" id="scoreboardBars"></div>
+          <div class="rules-box" id="arenaRulesSummary"></div>
+          <div class="history-list" id="arenaHistoryList"></div>
+        </div>
+      </div>
+
+      <!-- Right Tab 2: 工作区文件树与代码预览 -->
+      <div class="rtab-pane" id="rtab-files">
+        <div class="block-header">
+          <span id="fileTreeBreadcrumb">工作区根目录</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="link-btn" id="btnFileUp" hidden>返回上级</button>
+            <button type="button" class="link-btn" id="btnRefreshFiles">刷新</button>
+          </div>
+        </div>
+        <div class="file-tree-list" id="fileTreeList"></div>
+        <div class="file-preview-box" id="filePreviewBox" hidden>
+          <div class="file-preview-head">
+            <strong id="filePreviewName">-</strong>
+            <button type="button" class="icon-close" id="btnCloseFilePreview">&#10005;</button>
+          </div>
+          <pre class="file-preview-code" id="filePreviewCode"></pre>
+        </div>
+      </div>
+
+      <!-- Right Tab 3: 最近改动与产物 -->
+      <div class="rtab-pane" id="rtab-changes">
+        <div class="block-header">
+          <span>目录改动与最新产物</span>
+          <button type="button" class="link-btn" id="btnRefreshChanges">刷新</button>
+        </div>
+        <div class="changes-container" id="changesList"></div>
+      </div>
+
+      <!-- Right Tab 4: 内置工作区快捷终端 -->
+      <div class="rtab-pane" id="rtab-terminal">
+        <div class="block-header">
+          <span>工作区快捷终端</span>
+          <button type="button" class="link-btn" id="btnClearTerm">清屏</button>
+        </div>
+        <div class="term-output" id="termOutput">在下方输入命令（如 ls、git status、node -v），将在当前房间绑定的工作目录内执行。</div>
+        <div class="term-input-row">
+          <input type="text" id="inputTermCmd" placeholder="输入命令后按 Enter 执行..." />
+          <button type="button" class="solid-btn" id="btnRunTermCmd" style="padding:5px 11px;">运行</button>
+        </div>
+      </div>
+
+      <!-- Right Tab 5: 思考与工具实时动态流 -->
+      <div class="rtab-pane" id="rtab-activity">
+        <div class="block-header">
+          <span>原生思考与工具动态</span>
+          <select id="selectActivityFilter" style="padding:2px 6px;font-size:11.5px;">
+            <option value="all">全部成员</option>
+            <option value="agy">仅看反重力</option>
+            <option value="codex">仅看 Codex</option>
+            <option value="dsh">仅看 DeepSeek</option>
+          </select>
+        </div>
+        <div class="activity-list" id="activityList"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 模型切换弹出框 -->
+  <div class="model-popover" id="modelPopover" hidden>
+    <div class="popover-head">
+      <strong id="popoverTitle">切换模型</strong>
+      <button type="button" class="icon-close" id="btnClosePopover">&#10005;</button>
+    </div>
+    <div class="popover-effort" id="popoverEffortBox" hidden>
+      <div class="popover-sub">思考深度</div>
+      <div class="effort-pills" id="popoverEffortPills"></div>
+    </div>
+    <div class="popover-sub">可用模型列表（读取自官方客户端）</div>
+    <div class="popover-models" id="popoverModelList"></div>
+  </div>
+
+  <!-- 新建专项/擂台弹窗 -->
+  <div class="modal-mask" id="modalNewRoom" hidden>
+    <div class="modal-sheet">
+      <h3>新建专项对话或攻防擂台</h3>
+      <label class="field-group">
+        <span>名称（留空则自动命名）</span>
+        <input type="text" id="newRoomName" placeholder="例如：周末红蓝挑战赛" />
+      </label>
+      <label class="field-group">
+        <span>模式</span>
+        <select id="newRoomMode">
+          <option value="arena-ctf">代码红蓝紫攻防场（隔离沙盒挖漏洞 vs 修补防守）</option>
+          <option value="arena-bot">博弈策略脚本擂台（共审裁判 + 写策略脚本循环对战）</option>
+          <option value="collab">日常项目协作对话（绑定指定工程目录）</option>
+        </select>
+      </label>
+      <label class="field-group" id="newRoomWsField" hidden>
+        <span>绑定项目文件夹</span>
+        <div class="input-line">
+          <input type="text" id="newRoomWs" placeholder="选择本地项目文件夹" />
+          <button class="outline-btn" id="btnPickNewRoomWs" type="button">浏览</button>
+        </div>
+      </label>
+      <div class="modal-foot">
+        <button class="outline-btn" id="btnCancelNewRoom" type="button">取消</button>
+        <button class="solid-btn" id="btnConfirmNewRoom" type="button">创建</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 大图预览 -->
+  <div class="lightbox-mask" id="imageLightbox" hidden>
+    <img id="lightboxImg" src="" alt="大图预览" />
+  </div>
+
+  <div class="toast-area" id="toastStack"></div>
+
+  <script type="module" src="/app.mjs"></script>
+</body>
+</html>

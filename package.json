@@ -1,0 +1,25 @@
+{
+  "name": "triad-nexus",
+  "productName": "Triad Nexus · 三枢战情室",
+  "version": "1.0.0-beta.7",
+  "description": "Local multi-agent collaboration for Codex, Antigravity and DSH Desktop. Choose a team, compare drafts and verify each delivery.",
+  "type": "module",
+  "main": "src/main/electron-main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "server": "node src/server/index.mjs",
+    "mcp": "node src/mcp/nexus-mcp-server.mjs",
+    "test": "node --test --test-concurrency=2 test/verify.test.mjs test/collaboration.test.mjs test/sharing.test.mjs test/release.test.mjs test/scheduler-contract.test.mjs test/delivery.test.mjs test/candidate-recovery.test.mjs test/browser-acceptance.test.mjs test/peer-evidence.test.mjs test/review-proof.test.mjs test/quality-assessment.test.mjs test/resume-siblings.test.mjs test/scope-regression.test.mjs test/page-art.test.mjs test/visual-layout.test.mjs test/design-duel.test.mjs test/turn-timing.test.mjs test/node-probes.test.mjs test/node-team.test.mjs test/ready-branches.test.mjs test/repair-flow.test.mjs test/repair-merge.test.mjs test/repair-panel.test.mjs test/repair-probes.test.mjs test/linked-repair.test.mjs test/repair-forks.test.mjs test/repair-challenge.test.mjs test/repair-contrasts.test.mjs test/repair-fixture.test.mjs test/plan-review.test.mjs test/disk-recovery.test.mjs test/queued-restart.test.mjs test/recovery-cases.test.cjs test/dispatch-wave.test.mjs test/matrix-events.test.mjs test/repair-traces.test.mjs test/repair-async.test.mjs",
+    "test:review": "node --test --test-concurrency=2 test/delivery.test.mjs test/candidate-recovery.test.mjs test/browser-acceptance.test.mjs test/peer-evidence.test.mjs test/review-proof.test.mjs test/quality-assessment.test.mjs test/resume-siblings.test.mjs test/scope-regression.test.mjs test/page-art.test.mjs test/visual-layout.test.mjs test/design-duel.test.mjs test/turn-timing.test.mjs test/node-probes.test.mjs test/node-team.test.mjs test/ready-branches.test.mjs test/repair-flow.test.mjs test/repair-merge.test.mjs test/repair-panel.test.mjs test/repair-probes.test.mjs test/linked-repair.test.mjs test/repair-forks.test.mjs test/repair-challenge.test.mjs test/repair-contrasts.test.mjs test/repair-fixture.test.mjs test/plan-review.test.mjs test/disk-recovery.test.mjs test/queued-restart.test.mjs test/recovery-cases.test.cjs test/dispatch-wave.test.mjs test/matrix-events.test.mjs test/repair-traces.test.mjs test/repair-async.test.mjs",
+    "test:collab": "node --test --test-concurrency=2 test/collaboration.test.mjs test/sharing.test.mjs test/release.test.mjs test/scheduler-contract.test.mjs test/delivery.test.mjs test/candidate-recovery.test.mjs test/browser-acceptance.test.mjs test/peer-evidence.test.mjs test/review-proof.test.mjs test/quality-assessment.test.mjs test/resume-siblings.test.mjs test/scope-regression.test.mjs test/page-art.test.mjs test/visual-layout.test.mjs test/design-duel.test.mjs test/turn-timing.test.mjs test/node-probes.test.mjs test/node-team.test.mjs test/ready-branches.test.mjs test/repair-flow.test.mjs test/repair-merge.test.mjs test/repair-panel.test.mjs test/repair-probes.test.mjs test/linked-repair.test.mjs test/repair-forks.test.mjs test/repair-challenge.test.mjs test/repair-contrasts.test.mjs test/repair-fixture.test.mjs test/plan-review.test.mjs test/disk-recovery.test.mjs test/queued-restart.test.mjs test/recovery-cases.test.cjs test/dispatch-wave.test.mjs test/matrix-events.test.mjs test/repair-traces.test.mjs test/repair-async.test.mjs"
+  },
+  "devDependencies": {
+    "electron": "33.4.11"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FVGDDS/triad-nexus.git"
+  },
+  "private": true
+}
